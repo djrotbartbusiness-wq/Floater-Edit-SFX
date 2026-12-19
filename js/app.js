@@ -561,7 +561,7 @@ function shakeModal() {
 }
 
 /* ---------- sign-up with email verification code ---------- */
-const MAIL_WEBHOOK = "https://script.google.com/macros/s/AKfycbwqgpU6bSjIjZjUeNwTOukW_gdfj44pLySyFAvwObaAD498d_Z55LvvZp7UtccS9ZzDIA/exec";
+const MAIL_WEBHOOK = "https://script.google.com/macros/s/AKfycbwcDZuyb0A7VxgI2rYKGOxImZ8ejdOKOqhQ6PzqZsZJV8BKs-9HZbcx_mKm_Hu4bGb1Bg/exec";
 let pendingSignup = null;
 function openSignup() {
   openModal(`<h3>Create account</h3>
