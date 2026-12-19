@@ -12,7 +12,7 @@ function json(res, code, obj) { res.writeHead(code, { "Content-Type": "applicati
 function body(req) { return new Promise(r => { let d = ""; req.on("data", c => { d += c; if (d.length > 5000) req.destroy(); }); req.on("end", () => { try { r(JSON.parse(d)); } catch (e) { r({}); } }); }); }
 
 async function sendMail(to, code) {
-  if (!KEY) { console.log("[mail not configured] code for " + to + ": " + code); return false; }
+  if (!KEY) { if (process.env.DEV_LOG_CODE) console.log("[mail not configured] code for " + to + ": " + code); return false; }
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST", headers: { Authorization: "Bearer " + KEY, "Content-Type": "application/json" },
     body: JSON.stringify({ from: FROM, to: [to], subject: "Your Floater Edit SFX verification code", html: `<p>Your verification code is:</p><h2 style="letter-spacing:4px">${code}</h2><p>It expires in 10 minutes. If you didn't request it, ignore this email.</p>` })
@@ -28,8 +28,8 @@ async function api(req, res, url) {
     const p = pending.get(email);
     if (p && Date.now() - p.last < 30000) return json(res, 429, { error: "Wait 30 seconds before requesting another code." });
     const code = String(crypto.randomInt(100000, 1000000));
-    if (!KEY) return json(res, 503, { error: "Email sending is not configured on the server." }), sendMail(email, code);
-    if (!(await sendMail(email, code))) return json(res, 502, { error: "Could not send the email. Check the address and try again." });
+    if (!KEY && !process.env.DEV_LOG_CODE) return json(res, 503, { error: "Email sending is not configured on the server." }), sendMail(email, code);
+    if (!(await sendMail(email, code)) && KEY) return json(res, 502, { error: "Could not send the email. Check the address and try again." });
     pending.set(email, { hash: hash(email, code), exp: Date.now() + 600000, tries: 0, last: Date.now() });
     return json(res, 200, { ok: true });
   }
@@ -48,5 +48,5 @@ http.createServer((req, res) => {
   if (req.method === "POST" && url.startsWith("/api/")) return api(req, res, url).catch(e => json(res, 500, { error: "Server error" }));
   let f = path.normalize(path.join(ROOT, decodeURIComponent(url === "/" ? "/index.html" : url)));
   if (!f.startsWith(ROOT) || /(^|[\\/])(\.git|server\.js|package\.json)/.test(path.relative(ROOT, f))) { res.writeHead(404); return res.end("Not found"); }
-  fs.readFile(f, (e, d) => { if (e) { res.writeHead(404); return res.end("Not found"); } res.writeHead(200, { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream" }); res.end(d); });
+  fs.readFile(f, (e, d) => { if (e) { res.writeHead(404); return res.end("Not found"); } res.writeHead(200, { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream", "Cache-Control": "no-cache" }); res.end(d); });
 }).listen(PORT, "0.0.0.0", () => console.log("Listening on " + PORT + (KEY ? "" : " (RESEND_API_KEY not set: emails disabled)")));
