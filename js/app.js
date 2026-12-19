@@ -548,7 +548,6 @@ function toast(msg) {
 }
 
 /* ---------- sign-up with email verification code ---------- */
-const MAIL_WEBHOOK = "https://script.google.com/macros/s/AKfycbwqgpU6bSjIjZjUeNwTOukW_gdfj44pLySyFAvwObaAD498d_Z55LvvZp7UtccS9ZzDIA/exec";
 let pendingSignup = null;
 function openSignup() {
   openModal(`<h3>Create account</h3>
@@ -562,24 +561,29 @@ function openSignup() {
       <div class="row"><button class="btn primary" id="suCreate">Verify &amp; create account</button></div>
     </div>`);
   $("#suCancel").onclick = closeModal;
-  $("#suSend").onclick = () => {
+  const post = (url, data) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) })
+    .then(r => r.json().catch(() => ({})).then(j => ({ ok: r.ok, ...j })), () => ({ ok: false, error: "Network error - try again." }));
+  $("#suSend").onclick = async () => {
     const name = $("#suName").value.trim(), email = $("#suEmail").value.trim(), pass = $("#suPass").value;
     if (!name || !email || !pass) return toast("Fill username, email and password first.");
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast("Enter a valid email address.");
     if (userByName(name)) return toast("That username already exists.");
-    const code = String(Math.floor(100000 + Math.random() * 900000));
-    pendingSignup = { name, email, pass, code, at: Date.now() };
-    /* ask the deployed Apps Script to email the code (works once the mail endpoint is deployed) */
-    try { fetch(MAIL_WEBHOOK + "?action=signup_code&email=" + encodeURIComponent(email) + "&code=" + code, { mode: "no-cors" }); } catch (e) { }
+    if (db.users.some(u => (u.email || "").toLowerCase() === email.toLowerCase())) return toast("That email is already registered.");
+    const btn = $("#suSend"); btn.disabled = true;
+    const r = await post("/api/signup/send", { email });
+    btn.disabled = false;
+    if (!r.ok) return toast(r.error || "Could not send the code.");
+    pendingSignup = { name, email, pass };
     $("#suStep1").style.display = "none";
     $("#suStep2").style.display = "";
-    $("#suCodeNote").innerHTML = "A 6-digit code was sent to <b>" + esc(email) + "</b> (check spam too).<br><span style='color:var(--dim2)'>If email delivery is not set up yet, use this code: <b>" + code + "</b></span>";
+    $("#suCodeNote").innerHTML = "A 6-digit code was sent to <b>" + esc(email) + "</b> (check spam too). It expires in 10 minutes.";
     $("#suCode").focus();
   };
-  $("#suCreate").onclick = () => {
+  $("#suCreate").onclick = async () => {
     if (!pendingSignup) return toast("Request a code first.");
-    if ($("#suCode").value.trim() !== pendingSignup.code) return toast("Wrong code - check your email and try again.");
-    const u = { id: uid("u-"), username: pendingSignup.name, email: pendingSignup.email, password: pendingSignup.pass, role: "user", avatar: "", badge: "", rank: "", bio: "", createdAt: Date.now(), premiumUses: 0 };
+    const r = await post("/api/signup/verify", { email: pendingSignup.email, code: $("#suCode").value.trim() });
+    if (!r.ok) return toast(r.error || "Verification failed.");
+    const u = { id: uid("u-"), username: pendingSignup.name, email: pendingSignup.email, password: pendingSignup.pass, role: "user", avatar: "", badge: "", rank: "", bio: "", createdAt: Date.now(), premiumUses: 0, emailVerified: true };
     db.users.push(u); saveDB();
     pendingSignup = null; closeModal();
     setSession(u.id); enterApp();
