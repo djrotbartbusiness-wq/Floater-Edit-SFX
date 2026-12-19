@@ -15,8 +15,8 @@ a{color:var(--accent)}
 ::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#33549c,#1d3a78 55%,#2b5cff);border:3px solid #070c16;border-radius:8px}
 
 /* ---- login ---- */
-.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
-.login-card{position:relative;width:min(400px,94vw);background:linear-gradient(180deg,#121d36,#0a1122);border:1px solid var(--line);border-radius:16px;padding:26px 24px;box-shadow:0 18px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(140,180,255,.12);text-align:center}
+.login-wrap{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at center,rgba(4,8,18,.42) 18%,rgba(1,3,8,.88) 100%);backdrop-filter:blur(2px);animation:bgIn .18s ease}
+.login-card{position:relative;width:min(400px,94vw);background:linear-gradient(180deg,#121d36,#0a1122);border:1px solid var(--line);border-radius:16px;padding:26px 24px;box-shadow:0 18px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(140,180,255,.12);text-align:center;animation:modalIn .24s cubic-bezier(.2,.9,.3,1.15)}
 .login-close{position:absolute;top:10px;right:12px;background:none;border:none;color:var(--dim);font-size:16px;cursor:pointer;padding:4px 7px;border-radius:6px}
 .login-close:hover{color:var(--red);background:#1a2a4a}
 .modal{position:relative}
@@ -29,13 +29,26 @@ a{color:var(--accent)}
 #loginForm label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--dim);font-weight:bold;letter-spacing:.4px}
 input,select,textarea{background:#070c16;border:1px solid var(--line2);color:var(--txt);border-radius:7px;padding:9px 11px}
 input:focus,select:focus,textarea:focus{outline:1px solid var(--gold)}
-.btn{background:linear-gradient(180deg,#22345c,#111d36);border:1px solid var(--line2);color:var(--txt);border-radius:8px;padding:9px 14px;cursor:pointer;font-weight:bold}
-.btn:hover{filter:brightness(1.18)}
+.btn{background:linear-gradient(180deg,#22345c,#111d36);border:1px solid var(--line2);color:var(--txt);border-radius:8px;padding:9px 14px;cursor:pointer;font-weight:bold;transition:transform .12s ease,filter .12s ease,box-shadow .12s ease,border-color .12s ease}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.18);box-shadow:0 6px 16px rgba(0,0,0,.45)}
+.btn:active{transform:translateY(1px) scale(.98)}
+.btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .btn.primary{background:linear-gradient(180deg,#4c8dff,#2050b8);border-color:#6aa4ff;color:#fff}
 .btn.danger{background:linear-gradient(180deg,#e0432f,#8f170a);border-color:#ff5a44}
 .btn.small{padding:5px 9px;font-size:12px;border-radius:6px}
+.btn.icon{padding:0;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%}
 .login-hint{color:var(--dim2);font-size:12px;margin:16px 0 0}
 .err{color:#ff8a7a;min-height:16px;font-size:12px;margin:8px 0 0}
+.err.shake{animation:shake .4s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}15%{transform:translateX(-7px)}30%{transform:translateX(7px)}45%{transform:translateX(-5px)}60%{transform:translateX(5px)}75%{transform:translateX(-3px)}90%{transform:translateX(3px)}}
+@keyframes bgIn{from{opacity:0}to{opacity:1}}
+@keyframes modalIn{from{opacity:0;transform:scale(.94) translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pageIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.pwrow{position:relative;display:flex}
+.pwrow input{flex:1;padding-right:40px}
+.pwshow{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--dim);cursor:pointer;font-size:15px;padding:4px 6px;border-radius:6px;transition:color .12s,background .12s}
+.pwshow:hover{color:var(--txt);background:#13203c}
 
 /* ---- shell ---- */
 .app{display:flex;flex-direction:column;min-height:100vh}
@@ -51,14 +64,23 @@ input:focus,select:focus,textarea:focus{outline:1px solid var(--gold)}
 .userchip img{width:28px;height:28px;border-radius:50%;object-fit:cover;background:#1a2a4a}
 .userchip span{font-weight:bold;font-size:12.5px;white-space:nowrap}
 .userchip .badge{font-size:10px}
-.userchip button{background:none;border:none;color:var(--dim);cursor:pointer;font-size:15px;padding:2px 6px}
-.userchip button:hover{color:var(--red)}
+.userchip button{width:27px;height:27px;border-radius:50%;background:#13203c;border:1px solid var(--line);color:var(--dim);cursor:pointer;font-size:13px;display:inline-flex;align-items:center;justify-content:center;transition:background .15s,color .15s,border-color .15s,transform .1s}
+.userchip button:hover{background:#7a1710;color:#fff;border-color:#ff5a44;transform:scale(1.08)}
+.userchip button:active{transform:scale(.94)}
 .badge{display:inline-block;background:linear-gradient(180deg,#3b5ea8,#1d3a78);border:1px solid #4c7bd6;color:#dbe7ff;border-radius:999px;padding:1px 8px;font-size:10px;font-weight:bold;letter-spacing:.4px;white-space:nowrap}
 .badge.admin{background:linear-gradient(180deg,#ff8a5c,#a3240a);border-color:#ff6a4d}
 .badge.gold{background:linear-gradient(180deg,#ffe45e,#b8860b);border-color:#ffe45e;color:#2b1d00}
 
 .page{display:none;flex:1;min-height:0;padding:18px;max-width:1280px;width:100%;margin:0 auto}
-.page.active{display:block}
+.page.active{display:block;animation:pageIn .25s ease}
+.card{transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease}
+.card:hover{transform:translateY(-2px);border-color:var(--line2);box-shadow:0 10px 26px rgba(0,0,0,.45)}
+.post,.msg{animation:fadeUp .2s ease}
+.nav button{transition:background .15s,color .15s,transform .1s}
+.nav button:active{transform:scale(.96)}
+.modal-bg{animation:bgIn .16s ease}
+.modal{animation:modalIn .18s cubic-bezier(.2,.9,.3,1.15)}
+.modal.shake,.login-card.shake{animation:shake .4s ease}
 #pageStudio{display:none;padding:0;max-width:none}
 #pageStudio.active{display:flex;flex-direction:column;height:calc(100vh - 57px)}
 .studio-bar{display:flex;align-items:center;gap:10px;padding:7px 12px;background:#0a1120;border-bottom:1px solid var(--line);font-size:12px;color:var(--dim);flex-wrap:wrap}

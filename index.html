@@ -18,7 +18,7 @@
       <p class="login-sub">Use your studio account</p>
       <form id="loginForm" autocomplete="off">
         <label>Username<input id="loginUser" required autocomplete="username"></label>
-        <label>Password<input id="loginPass" type="password" required autocomplete="current-password"></label>
+        <label>Password<span class="pwrow"><input id="loginPass" type="password" required autocomplete="current-password"><button type="button" class="pwshow" data-pw="loginPass" title="Show / hide password">👁</button></span></label>
         <button class="btn primary" type="submit">Sign in</button>
       </form>
       <p id="loginMsg" class="err"></p>

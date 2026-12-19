@@ -547,6 +547,18 @@ function toast(msg) {
   const t = document.createElement("div"); t.className = "toast"; t.textContent = msg;
   document.body.appendChild(t); setTimeout(() => t.remove(), 3400);
 }
+/* error message shakes every time (re-triggered on repeated errors) */
+function showErr(msg) {
+  const el = $("#loginMsg");
+  if (!el) return;
+  el.textContent = msg || "";
+  el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
+}
+function shakeModal() {
+  const m = document.querySelector(".modal") || document.querySelector(".login-card");
+  if (!m) return;
+  m.classList.remove("shake"); void m.offsetWidth; m.classList.add("shake");
+}
 
 /* ---------- sign-up with email verification code ---------- */
 const MAIL_WEBHOOK = "https://script.google.com/macros/s/AKfycbwqgpU6bSjIjZjUeNwTOukW_gdfj44pLySyFAvwObaAD498d_Z55LvvZp7UtccS9ZzDIA/exec";
@@ -555,7 +567,7 @@ function openSignup() {
   openModal(`<h3>Create account</h3>
     <label>Username<input id="suName" autocomplete="off"></label>
     <label>Email address<input id="suEmail" type="email" autocomplete="off"></label>
-    <label>Password<input id="suPass" type="password"></label>
+    <label>Password<span class="pwrow"><input id="suPass" type="password"><button type="button" class="pwshow" data-pw="suPass" title="Show / hide password">👁</button></span></label>
     <div id="suStep1" class="row"><button class="btn" id="suCancel">Cancel</button><button class="btn primary" id="suSend">Send verification code</button></div>
     <div id="suStep2" style="display:none">
       <label>Verification code (6 digits)<input id="suCode" maxlength="6" inputmode="numeric" autocomplete="one-time-code"></label>
@@ -563,11 +575,15 @@ function openSignup() {
       <div class="row"><button class="btn primary" id="suCreate">Verify &amp; create account</button></div>
     </div>`);
   $("#suCancel").onclick = closeModal;
+  { /* Enter submits each step */
+    ["suName", "suEmail", "suPass"].forEach(id => $("#" + id).addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("#suSend").click(); } }));
+    $("#suCode").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("#suCreate").click(); } });
+  }
   $("#suSend").onclick = () => {
     const name = $("#suName").value.trim(), email = $("#suEmail").value.trim(), pass = $("#suPass").value;
-    if (!name || !email || !pass) return toast("Fill username, email and password first.");
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast("Enter a valid email address.");
-    if (userByName(name)) return toast("That username already exists.");
+    if (!name || !email || !pass) { toast("Fill username, email and password first."); shakeModal(); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { toast("Enter a valid email address."); shakeModal(); return; }
+    if (userByName(name)) { toast("That username already exists."); shakeModal(); return; }
     const code = String(Math.floor(100000 + Math.random() * 900000));
     pendingSignup = { name, email, pass, code, at: Date.now() };
     /* ask the deployed Apps Script to email the code (works once the mail endpoint is deployed) */
@@ -578,8 +594,8 @@ function openSignup() {
     $("#suCode").focus();
   };
   $("#suCreate").onclick = () => {
-    if (!pendingSignup) return toast("Request a code first.");
-    if ($("#suCode").value.trim() !== pendingSignup.code) return toast("Wrong code - check your email and try again.");
+    if (!pendingSignup) { toast("Request a code first."); return; }
+    if ($("#suCode").value.trim() !== pendingSignup.code) { toast("Wrong code - check your email and try again."); shakeModal(); return; }
     const u = { id: uid("u-"), username: pendingSignup.name, email: pendingSignup.email, password: pendingSignup.pass, role: "user", avatar: "", badge: "", rank: "", bio: "", createdAt: Date.now(), premiumUses: 0 };
     db.users.push(u); saveDB();
     pendingSignup = null; closeModal();
@@ -593,7 +609,7 @@ function boot() {
   $("#loginForm").addEventListener("submit", e => {
     e.preventDefault();
     const err = login($("#loginUser").value, $("#loginPass").value);
-    if (err) { $("#loginMsg").textContent = err; return; }
+    if (err) { showErr(err); return; }
     $("#loginMsg").textContent = ""; $("#loginPass").value = "";
     enterApp();
     const active = $(".page.active");
@@ -606,6 +622,15 @@ function boot() {
   $("#btnLogout").onclick = logout;
   $$("#mainNav button").forEach(b => b.onclick = () => showView(b.dataset.view));
   $("#lightboxClose").onclick = () => $("#lightbox").classList.add("hidden");
+  /* show / hide password toggles (any .pwshow button) */
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest(".pwshow");
+    if (!b) return;
+    const inp = $("#" + b.dataset.pw);
+    if (!inp) return;
+    inp.type = inp.type === "password" ? "text" : "password";
+    b.textContent = inp.type === "password" ? "👁" : "🙈";
+  });
   $("#lightbox").onclick = e => { if (e.target.id === "lightbox") $("#lightbox").classList.add("hidden"); };
   refreshChip();
   showView("studio"); /* the workspace opens instantly - the landing page is one click away */
