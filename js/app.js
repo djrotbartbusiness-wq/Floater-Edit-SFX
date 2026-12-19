@@ -572,27 +572,55 @@ function openSignup() {
     <div id="suStep2" style="display:none">
       <label>Verification code (6 digits)<input id="suCode" maxlength="6" inputmode="numeric" autocomplete="one-time-code"></label>
       <p class="sub" id="suCodeNote"></p>
-      <div class="row"><button class="btn primary" id="suCreate">Verify &amp; create account</button></div>
+      <div class="row" style="justify-content:space-between"><button class="btn small" id="suResend">Resend code</button><button class="btn primary" id="suCreate">Verify &amp; create account</button></div>
     </div>`);
   $("#suCancel").onclick = closeModal;
+  /* send (or resend) the 6-digit code by email */
+  const sendCode = () => {
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    if (pendingSignup) { pendingSignup.code = code; pendingSignup.at = Date.now(); }
+    try { fetch(MAIL_WEBHOOK + "?action=signup_code&email=" + encodeURIComponent(pendingSignup.email) + "&code=" + code, { mode: "no-cors" }); } catch (e) { }
+    return code;
+  };
   { /* Enter submits each step */
     ["suName", "suEmail", "suPass"].forEach(id => $("#" + id).addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("#suSend").click(); } }));
     $("#suCode").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("#suCreate").click(); } });
   }
-  $("#suSend").onclick = () => {
-    const name = $("#suName").value.trim(), email = $("#suEmail").value.trim(), pass = $("#suPass").value;
-    if (!name || !email || !pass) { toast("Fill username, email and password first."); shakeModal(); return; }
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { toast("Enter a valid email address."); shakeModal(); return; }
-    if (userByName(name)) { toast("That username already exists."); shakeModal(); return; }
-    const code = String(Math.floor(100000 + Math.random() * 900000));
-    pendingSignup = { name, email, pass, code, at: Date.now() };
-    /* ask the deployed Apps Script to email the code (works once the mail endpoint is deployed) */
-    try { fetch(MAIL_WEBHOOK + "?action=signup_code&email=" + encodeURIComponent(email) + "&code=" + code, { mode: "no-cors" }); } catch (e) { }
-    $("#suStep1").style.display = "none";
-    $("#suStep2").style.display = "";
-    $("#suCodeNote").innerHTML = "A 6-digit code was sent to <b>" + esc(email) + "</b> (check spam too).";
-    $("#suCode").focus();
-  };
+  { /* resend with a 30s cooldown so nobody spams the mailbox */
+    let resendCD = 0, resendIv = null;
+    const startCD = () => {
+      const btn = $("#suResend"); if (!btn) return;
+      resendCD = 30;
+      clearInterval(resendIv);
+      resendIv = setInterval(() => {
+        if (!document.body.contains(btn)) { clearInterval(resendIv); return; }
+        resendCD--;
+        if (resendCD <= 0) { clearInterval(resendIv); btn.textContent = "Resend code"; btn.disabled = false; }
+        else { btn.textContent = "Resend in " + resendCD + "s"; btn.disabled = true; }
+      }, 1000);
+      btn.textContent = "Resend in 30s"; btn.disabled = true;
+    };
+    $("#suSend").onclick = () => {
+      const name = $("#suName").value.trim(), email = $("#suEmail").value.trim(), pass = $("#suPass").value;
+      if (!name || !email || !pass) { toast("Fill username, email and password first."); shakeModal(); return; }
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { toast("Enter a valid email address."); shakeModal(); return; }
+      if (userByName(name)) { toast("That username already exists."); shakeModal(); return; }
+      pendingSignup = { name, email, pass, code: "", at: Date.now() };
+      sendCode();
+      $("#suStep1").style.display = "none";
+      $("#suStep2").style.display = "";
+      $("#suCodeNote").innerHTML = "A 6-digit code was sent to <b>" + esc(email) + "</b> (check spam too).";
+      $("#suCode").focus();
+      startCD();
+    };
+    $("#suResend").onclick = () => {
+      if (!pendingSignup) { toast("Request a code first."); return; }
+      if (resendCD > 0) { toast("Please wait " + resendCD + "s before resending."); return; }
+      sendCode();
+      toast("New verification code sent to " + pendingSignup.email);
+      startCD();
+    };
+  }
   $("#suCreate").onclick = () => {
     if (!pendingSignup) { toast("Request a code first."); return; }
     if ($("#suCode").value.trim() !== pendingSignup.code) { toast("Wrong code - check your email and try again."); shakeModal(); return; }
