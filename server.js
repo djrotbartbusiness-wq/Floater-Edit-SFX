@@ -17,7 +17,7 @@ async function sendMail(to, code) {
     method: "POST", headers: { Authorization: "Bearer " + KEY, "Content-Type": "application/json" },
     body: JSON.stringify({ from: FROM, to: [to], subject: "Your Floater Edit SFX verification code", html: `<p>Your verification code is:</p><h2 style="letter-spacing:4px">${code}</h2><p>It expires in 10 minutes. If you didn't request it, ignore this email.</p>` })
   });
-  if (!r.ok) console.error("Resend error", r.status, await r.text());
+  if (!r.ok) { const t = await r.text(); console.error("Resend error", r.status, t); sendMail.lastError = r.status === 403 || r.status === 422 ? "Email delivery is limited: the sender domain is not verified yet, so mail only reaches the site owner. Add a verified domain in Resend and set MAIL_FROM." : null; }
   return r.ok;
 }
 
@@ -29,7 +29,7 @@ async function api(req, res, url) {
     if (p && Date.now() - p.last < 30000) return json(res, 429, { error: "Wait 30 seconds before requesting another code." });
     const code = String(crypto.randomInt(100000, 1000000));
     if (!KEY && !process.env.DEV_LOG_CODE) return json(res, 503, { error: "Email sending is not configured on the server." }), sendMail(email, code);
-    if (!(await sendMail(email, code)) && KEY) return json(res, 502, { error: "Could not send the email. Check the address and try again." });
+    if (!(await sendMail(email, code)) && KEY) return json(res, 502, { error: sendMail.lastError || "Could not send the email. Check the address and try again." });
     pending.set(email, { hash: hash(email, code), exp: Date.now() + 600000, tries: 0, last: Date.now() });
     return json(res, 200, { ok: true });
   }
