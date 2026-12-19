@@ -573,7 +573,7 @@ function openSignup() {
     try { fetch(MAIL_WEBHOOK + "?action=signup_code&email=" + encodeURIComponent(email) + "&code=" + code, { mode: "no-cors" }); } catch (e) { }
     $("#suStep1").style.display = "none";
     $("#suStep2").style.display = "";
-    $("#suCodeNote").innerHTML = "A 6-digit code was sent to <b>" + esc(email) + "</b> (check spam too).<br><span style='color:var(--dim2)'>If email delivery is not set up yet, use this code: <b>" + code + "</b></span>";
+    $("#suCodeNote").innerHTML = "A 6-digit code was sent to <b>" + esc(email) + "</b> (check spam too).";
     $("#suCode").focus();
   };
   $("#suCreate").onclick = () => {
