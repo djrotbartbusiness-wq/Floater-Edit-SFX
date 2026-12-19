@@ -1812,7 +1812,7 @@ let lastDragEnd=0;
 let snapEnabled=settings.snapDefault; /* snap clip positions to beat grid */
 let selectedLibId=null;               /* clicked/selected sample in Library (previews on select) */
 let currentTool="move";               /* move | lasso | slice | mute | delete */
-let expandedGroups=new Set(["__recent"]);  /* Library groups start COLLAPSED; Recent stays open */
+let expandedGroups=new Set(["__recent","g:Stock Samples"]);  /* Stock Samples + Recent start open */
 /* ===== Undo / Redo (playlist & channel snapshots) ===== */
 let undoStack=[], redoStack=[], undoReady=false;
 function snapshotState(){
@@ -2075,15 +2075,19 @@ async function loadStockSamples(){
     };
     walk(man);
     let loaded=0;
+    if(files.length)setStatus("Loading stock samples…");
     for(const f of files){
       try{
         const url="assets/"+f.local.split("/").map(encodeURIComponent).join("/");
-        const res=await fetch(url);
+        let res=await fetch(url);
+        if(!res.ok)res=await fetch(url); /* one retry */
         if(!res.ok)continue;
         const bytes=new Uint8Array(await res.arrayBuffer());
         library.push({id:uid("lib"),name:f.name,ext:extOf(f.name),bytes,buffer:null,peaks:[],duration:wavDurationOf(bytes),
           isDemo:true,isStutter:false,fxLabel:null,hidden:false,group:"Stock Samples",lastUsed:0,localUrl:url});
         loaded++;
+        renderLibrary(); /* show the stock group immediately, one sample at a time */
+        setStatus("Loading stock samples… "+loaded+"/"+files.length);
       }catch(e){}
     }
     if(loaded){ renderLibrary(); setStatus("Stock library ready: "+loaded+" samples (loaded on demand)"); }

@@ -154,12 +154,14 @@ function renderStudioBar() {
   const u = currentUser();
   const left = quotaLeft(u);
   $("#studioBar").innerHTML = `
+    <button class="btn small" id="studioHomeBtn">🏠 Home</button>
     <span>${u ? "Signed in as <b>" + esc(u.username) + "</b>" : "Browsing as <b>Guest</b> <button class=\"btn small\" id=\"studioSignIn\">Sign in</button>"}</span>
     <span>·</span>
     <span class="quota" id="studioQuota">${u && u.role === "admin" ? "Admin - unlimited effects" : "Premium effect uses left: " + left + " / " + PREMIUM_LIMIT}</span>
     <span>·</span>
     <span>Free effects: Reverb, Reverse, Pitch Shift, Normalize, Fade, Chorus, Flanger, Radio Slapback, Delay Slapback</span>`;
   const si = $("#studioSignIn"); if (si) si.onclick = openLogin;
+  const hb = $("#studioHomeBtn"); if (hb) hb.onclick = () => showView("home");
 }
 window.addEventListener("message", e => {
   const d = e.data;
@@ -537,7 +539,7 @@ function boot() {
   $("#lightboxClose").onclick = () => $("#lightbox").classList.add("hidden");
   $("#lightbox").onclick = e => { if (e.target.id === "lightbox") $("#lightbox").classList.add("hidden"); };
   refreshChip();
-  showView("home"); /* the homepage is shown instantly - no sign-in wall */
+  showView("studio"); /* the workspace opens instantly - the landing page is one click away */
   // keep the open pages fresh when another tab (or the studio) writes to the shared DB
   window.addEventListener("storage", e => {
     if (e.key !== DB_KEY) return;
