@@ -14,15 +14,14 @@ The official website + community for **Floater Edit SFX** by **RTBRT STUDIOS**.
 - **Admin panel** - create/manage accounts, badges & ranks, monitor sample exports, edit the effect catalog.
 - **Responsive layout** - desktop, mobile portrait and landscape.
 
-## Demo accounts
+## Accounts
 
 | Account | Password | Role |
 |---|---|---|
 | `rotbart` | `rotbart2001` | user |
 | `admin` | `rotbart2001` | admin |
-| `guest` | `guest` | user |
 
-Accounts created by the admin are added on the same device/browser (this demo build stores its data in the browser).
+The admin can create more accounts in the Admin panel. The homepage and Studio are open to guests; signing in unlocks your profile, community, messages and your own premium-use quota.
 
 ## Run
 

@@ -5748,19 +5748,23 @@ function bindUI(){
 </script>
 <script>
 /* ===== Website bridge: premium-effect quota, stock-library lock, export logging ===== */
-function siteUser(){ try{ const id=localStorage.getItem("fes-session"); const d=JSON.parse(localStorage.getItem("fes-db")||"null"); return d&&d.users?d.users.find(u=>u.id===id)||null:null; }catch(e){ return null; } }
+function siteUser(){ try{ const id=localStorage.getItem("fes-session"); const d=JSON.parse(localStorage.getItem("fes-db")||"null"); return d&&d.users?id?d.users.find(u=>u.id===id)||null:null:null; }catch(e){ return null; } }
 function siteSaveUser(u){ try{ const d=JSON.parse(localStorage.getItem("fes-db")); const i=d.users.findIndex(x=>x.id===u.id); if(i>=0){ d.users[i]=u; localStorage.setItem("fes-db",JSON.stringify(d)); } }catch(e){} }
-function siteQuotaLeft(u){ u=u||siteUser(); if(!u)return null; return u.role==="admin"?Infinity:Math.max(0,10-(u.premiumUses||0)); }
+function guestQuotaLeft(){ try{ return Math.max(0,10-(parseInt(localStorage.getItem("fes-guest-uses")||"0",10)||0)); }catch(e){ return 10; } }
+function siteQuotaLeft(u){ if(u===undefined)u=siteUser(); if(!u)return guestQuotaLeft(); return u.role==="admin"?Infinity:Math.max(0,10-(u.premiumUses||0)); }
 const SITE_FREE_FX=new Set(["reverb","reverse","pitch","normalize","fade","chorus","flanger","radio","delayslap"]);
 function siteGate(kind){
-  const u=siteUser(); if(!u)return true; /* not running inside the website */
-  if(SITE_FREE_FX.has(kind)||u.role==="admin")return true;
+  const u=siteUser();
+  if(SITE_FREE_FX.has(kind))return true;
+  if(u&&u.role==="admin")return true;
   if(siteQuotaLeft(u)<=0){ try{ toast("Effect limit reached ⚠","You have used all 10 premium effect uses. Free effects still work.","warn"); }catch(e){} return false; }
   return true;
 }
 function siteUse(kind){
-  const u=siteUser(); if(!u||u.role==="admin"||SITE_FREE_FX.has(kind))return;
-  u.premiumUses=(u.premiumUses||0)+1; siteSaveUser(u);
+  if(SITE_FREE_FX.has(kind))return;
+  const u=siteUser();
+  if(u){ if(u.role==="admin")return; u.premiumUses=(u.premiumUses||0)+1; siteSaveUser(u); }
+  else { try{ localStorage.setItem("fes-guest-uses",String((parseInt(localStorage.getItem("fes-guest-uses")||"0",10)||0)+1)); }catch(e){} }
   try{ parent.postMessage({type:"fes-quota"},"*"); }catch(e){}
 }
 function siteLogExport(name,fmt){
@@ -5791,7 +5795,8 @@ function siteLogExport(name,fmt){
   /* stock library is locked once the premium quota is spent (uploads stay usable) */
   document.addEventListener("click",e=>{
     const li=e.target.closest&&e.target.closest(".libitem"); if(!li)return;
-    const u=siteUser(); if(!u||u.role==="admin"||siteQuotaLeft(u)>0)return;
+    const u=siteUser(); if(u&&u.role==="admin")return;
+    if(siteQuotaLeft(u)>0)return;
     let it=null; try{ it=library.find(l=>l.id===li.dataset.libid); }catch(err){}
     if(it&&it.isDemo){
       e.stopPropagation(); e.preventDefault();

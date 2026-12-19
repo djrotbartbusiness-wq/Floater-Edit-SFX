@@ -34,12 +34,11 @@ function seedDB() {
   const now = Date.now();
   return {
     users: [
-      { id: "u-admin", username: "admin", password: "rotbart2001", role: "admin", avatar: "", badge: "ADMIN", rank: "Owner", bio: "Floater Edit SFX administrator.", createdAt: now, premiumUses: 0 },
-      { id: "u-rotbart", username: "rotbart", password: "rotbart2001", role: "user", avatar: "", badge: "FOUNDER", rank: "Gold", bio: "Maker of sounds.", createdAt: now, premiumUses: 0 },
-      { id: "u-guest", username: "guest", password: "guest", role: "user", avatar: "", badge: "GUEST", rank: "Bronze", bio: "Just visiting.", createdAt: now, premiumUses: 0 },
+      { id: "u-rotbart", username: "rotbart", password: "rotbart2001", role: "user", avatar: "", badge: "", rank: "", bio: "", createdAt: now, premiumUses: 0 },
+      { id: "u-admin", username: "admin", password: "rotbart2001", role: "admin", avatar: "", badge: "", rank: "", bio: "", createdAt: now, premiumUses: 0 },
     ],
-    posts: [{ id: uid("p"), userId: "u-admin", text: "Welcome to the Floater Edit SFX community! Share your sounds below 🎧", media: null, at: now - 60000 }],
-    chat: [{ id: uid("c"), userId: "u-admin", text: "Public chat is open - say hi!", media: null, at: now - 50000 }],
+    posts: [],
+    chat: [],
     pms: [],
     exports: [],
     effects: EFFECT_CATALOG.map(e => ({ ...e, free: FREE_EFFECTS.includes(e.kind) })),
@@ -75,23 +74,33 @@ function login(name, pass) {
   if (!u || u.password !== pass) return "Wrong username or password.";
   setSession(u.id); return "";
 }
-function logout() { setSession(null); location.reload(); }
-function quotaLeft(u) { if (!u) return PREMIUM_LIMIT; if (u.role === "admin") return Infinity; return Math.max(0, PREMIUM_LIMIT - (u.premiumUses || 0)); }
+function logout() { if (!currentUser()) { openLogin(); return; } setSession(null); location.reload(); }
+function quotaLeft(u) { if (!u) return guestLeft(); if (u.role === "admin") return Infinity; return Math.max(0, PREMIUM_LIMIT - (u.premiumUses || 0)); }
+function guestLeft() { try { return Math.max(0, PREMIUM_LIMIT - (parseInt(localStorage.getItem("fes-guest-uses") || "0", 10) || 0)); } catch (e) { return PREMIUM_LIMIT; } }
 
 /* ---------- shell ---------- */
-function enterApp() {
+function openLogin() { $("#loginModal").classList.remove("hidden"); setTimeout(() => $("#loginUser").focus(), 30); }
+function closeLogin() { $("#loginModal").classList.add("hidden"); }
+function refreshChip() {
   const u = currentUser();
-  if (!u) return;
-  $("#loginView").classList.add("hidden");
-  $("#appView").classList.remove("hidden");
-  $("#chipAvatar").src = avatarOf(u);
-  $("#chipName").textContent = u.username;
-  $("#chipBadge").textContent = u.badge || (u.role === "admin" ? "ADMIN" : "USER");
-  $("#chipBadge").className = "badge" + (u.role === "admin" ? " admin" : "");
-  $("#navAdmin").classList.toggle("hidden", u.role !== "admin");
+  $("#chipAvatar").src = avatarOf(u || { username: "guest" });
+  $("#chipName").textContent = u ? u.username : "Guest";
+  $("#chipBadge").textContent = u ? (u.badge || (u.role === "admin" ? "ADMIN" : "USER")) : "";
+  $("#chipBadge").className = "badge" + (u && u.role === "admin" ? " admin" : "");
+  $("#navAdmin").classList.toggle("hidden", !u || u.role !== "admin");
+  const lo = $("#btnLogout");
+  lo.title = u ? "Sign out" : "Sign in";
+  lo.textContent = u ? "⎋" : "Sign in";
+  lo.style.width = u ? "" : "auto";
+}
+function enterApp() {
+  closeLogin();
+  refreshChip();
   showView("home");
 }
+const RESTRICTED_VIEWS = ["community", "messages", "profile", "admin"];
 function showView(name) {
+  if (RESTRICTED_VIEWS.includes(name) && !currentUser()) { openLogin(); return; }
   $$("#mainNav button").forEach(b => b.classList.toggle("active", b.dataset.view === name));
   $$(".page").forEach(p => p.classList.toggle("active", p.dataset.page === name));
   if (name === "home") renderHome();
@@ -106,19 +115,25 @@ function showView(name) {
 function renderHome() {
   const u = currentUser();
   const fx = db.effects || [];
+  const left = quotaLeft(u);
   $("#pageHome").innerHTML = `
     <div class="hero">
       <img src="assets/logo.png" alt="">
       <div>
-        <h1>Welcome back, ${esc(u.username)} <span class="badge${u.role === "admin" ? " admin" : ""}">${esc(u.badge || u.role.toUpperCase())}</span></h1>
+        <h1>${u ? "Welcome back, " + esc(u.username) : "Welcome to Floater Edit SFX"} ${u ? `<span class="badge${u.role === "admin" ? " admin" : ""}">${esc(u.badge || u.role.toUpperCase())}</span>` : ""}</h1>
         <p>Your sound-effects studio, community and sample archive - in one place.</p>
-        <p style="margin-top:6px">Premium effect uses left: <b style="color:var(--gold)">${u.role === "admin" ? "unlimited (admin)" : quotaLeft(u) + " / " + PREMIUM_LIMIT}</b></p>
+        <p style="margin-top:6px">Premium effect uses left: <b style="color:var(--gold)">${left === Infinity ? "unlimited (admin)" : left + " / " + PREMIUM_LIMIT}</b>${u ? "" : ' <span style="color:var(--dim2)">(guest)</span>'}</p>
+        <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+          <button class="btn primary" data-goto="studio" style="font-size:15px;padding:11px 22px">🎛 Go to Studio</button>
+          <button class="btn" data-goto="community">👥 Community</button>
+        </div>
       </div>
     </div>
     <div class="section-h">✨ Effects <span class="line"></span></div>
     <div class="grid cards">
       ${fx.map(e => `<div class="card"><h3>${esc(e.name)} ${e.free ? '<span class="tag free">FREE</span>' : '<span class="tag prem">PREMIUM</span>'}</h3><div class="sub">${esc(e.desc || "")}</div></div>`).join("")}
     </div>`;
+  $$("#pageHome [data-goto]").forEach(b => b.onclick = () => showView(b.dataset.goto));
 }
 
 /* ---------- studio ---------- */
@@ -126,11 +141,12 @@ function renderStudioBar() {
   const u = currentUser();
   const left = quotaLeft(u);
   $("#studioBar").innerHTML = `
-    <span>Signed in as <b>${esc(u.username)}</b></span>
+    <span>${u ? "Signed in as <b>" + esc(u.username) + "</b>" : "Browsing as <b>Guest</b> <button class=\"btn small\" id=\"studioSignIn\">Sign in</button>"}</span>
     <span>·</span>
-    <span class="quota" id="studioQuota">${u.role === "admin" ? "Admin - unlimited effects" : "Premium effect uses left: " + left + " / " + PREMIUM_LIMIT}</span>
+    <span class="quota" id="studioQuota">${u && u.role === "admin" ? "Admin - unlimited effects" : "Premium effect uses left: " + left + " / " + PREMIUM_LIMIT}</span>
     <span>·</span>
     <span>Free effects: Reverb, Reverse, Pitch Shift, Normalize, Fade, Chorus, Flanger, Radio Slapback, Delay Slapback</span>`;
+  const si = $("#studioSignIn"); if (si) si.onclick = openLogin;
 }
 window.addEventListener("message", e => {
   const d = e.data;
@@ -497,14 +513,18 @@ function boot() {
     e.preventDefault();
     const err = login($("#loginUser").value, $("#loginPass").value);
     if (err) { $("#loginMsg").textContent = err; return; }
-    $("#loginMsg").textContent = "";
+    $("#loginMsg").textContent = ""; $("#loginPass").value = "";
     enterApp();
+    const active = $(".page.active");
+    if (active && active.dataset.page === "studio") renderStudioBar();
   });
+  $("#loginCancel").onclick = closeLogin;
   $("#btnLogout").onclick = logout;
   $$("#mainNav button").forEach(b => b.onclick = () => showView(b.dataset.view));
   $("#lightboxClose").onclick = () => $("#lightbox").classList.add("hidden");
   $("#lightbox").onclick = e => { if (e.target.id === "lightbox") $("#lightbox").classList.add("hidden"); };
-  if (currentUser()) enterApp();
+  refreshChip();
+  showView("home"); /* the homepage is shown instantly - no sign-in wall */
   // keep the open pages fresh when another tab (or the studio) writes to the shared DB
   window.addEventListener("storage", e => {
     if (e.key !== DB_KEY) return;

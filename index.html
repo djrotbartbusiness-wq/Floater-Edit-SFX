@@ -9,24 +9,24 @@
 <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
-  <!-- LOGIN -->
-  <div id="loginView" class="login-wrap">
+  <!-- LOGIN (shown only when a signed-in feature is needed) -->
+  <div id="loginModal" class="login-wrap hidden">
     <div class="login-card">
       <img src="assets/logo.png" class="login-logo" alt="Floater Edit SFX">
-      <h1>Floater Edit SFX</h1>
-      <p class="login-sub">Sign in to your studio account</p>
+      <h1>Sign in</h1>
+      <p class="login-sub">Use your studio account</p>
       <form id="loginForm" autocomplete="off">
-        <label>Username<input id="loginUser" required placeholder="rotbart" autocomplete="username"></label>
-        <label>Password<input id="loginPass" type="password" required placeholder="••••••••" autocomplete="current-password"></label>
+        <label>Username<input id="loginUser" required autocomplete="username"></label>
+        <label>Password<input id="loginPass" type="password" required autocomplete="current-password"></label>
         <button class="btn primary" type="submit">Sign in</button>
       </form>
       <p id="loginMsg" class="err"></p>
-      <p class="login-hint">Accounts: <b>rotbart / rotbart2001</b> · admin: <b>admin / rotbart2001</b></p>
+      <button class="btn small" id="loginCancel" style="margin-top:10px">Continue as guest</button>
     </div>
   </div>
 
   <!-- APP -->
-  <div id="appView" class="app hidden">
+  <div id="appView" class="app">
     <header class="topbar">
       <div class="brand"><img src="assets/logo.png" alt=""><span>Floater Edit <b>SFX</b></span></div>
       <nav class="nav" id="mainNav">
