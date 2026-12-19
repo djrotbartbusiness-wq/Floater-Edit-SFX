@@ -518,8 +518,9 @@ function editUser(u) {
 
 /* ---------- in-app dialogs (never the browser's own prompt) ---------- */
 function openModal(html, after) {
-  $("#modalRoot").innerHTML = `<div class="modal-bg" id="modalBg"><div class="modal">${html}</div></div>`;
+  $("#modalRoot").innerHTML = `<div class="modal-bg" id="modalBg"><div class="modal"><button class="modal-x" id="modalX" title="Close">✕</button>${html}</div></div>`;
   $("#modalBg").addEventListener("pointerdown", e => { if (e.target.id === "modalBg") closeModal(); });
+  $("#modalX").onclick = closeModal;
   if (after) after();
 }
 function closeModal() { $("#modalRoot").innerHTML = ""; }
@@ -599,6 +600,7 @@ function boot() {
     if (active && active.dataset.page === "studio") renderStudioBar();
   });
   $("#loginCancel").onclick = closeLogin;
+  $("#loginClose").onclick = closeLogin;
   $("#loginSignup").onclick = () => { closeLogin(); openSignup(); };
   { const lu = $("#loginUser"); if (lu && !lu.value) { try { lu.value = localStorage.getItem("fes-last-user") || ""; } catch (e) { } } }
   $("#btnLogout").onclick = logout;
