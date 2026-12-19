@@ -1,0 +1,253 @@
+{
+ "name": "Floater Edit SFX (Database)",
+ "type": "folder",
+ "id": "1iqds9ZM8tX_bKBTY5BI6Zo1yAFTSIciM",
+ "children": [
+  {
+   "name": "FES (FX)",
+   "type": "folder",
+   "id": "1Zfsi9Y269N4JUyZ2o0cVjq-HrSLq2Te2",
+   "children": [
+    {
+     "name": "FES_clap_fx.wav",
+     "type": "file",
+     "id": "1XU1FHWr0gAcO1OiRQjUjNSfHfGK853_R",
+     "ext": "wav",
+     "audio": true,
+     "local": "samples/FES (FX)/FES_clap_fx.wav"
+    },
+    {
+     "name": "FES_laser_1.wav",
+     "type": "file",
+     "id": "12E9JMNkiP_eE5Z8ziygufOJ_6bhHdX7B",
+     "ext": "wav",
+     "audio": true,
+     "local": "samples/FES (FX)/FES_laser_1.wav"
+    },
+    {
+     "name": "FES_laser_10.wav",
+     "type": "file",
+     "id": "1pB4oePIVkTjXmCULfW0EDULII5go5Svs",
+     "ext": "wav",
+     "audio": true,
+     "local": "samples/FES (FX)/FES_laser_10.wav"
+    },
+    {
+     "name": "FES_laser_2.wav",
+     "type": "file",
+     "id": "10KoeyLxJ_nHS5Bm2wPLFurQPag1c4wNn",
+     "ext": "wav",
+     "audio": true,
+     "local": "samples/FES (FX)/FES_laser_2.wav"
+    },
+    {
+     "name": "FES_laser_3.wav",
+     "type": "file",
+     "id": "1RVirLBwXrzr7kJnBGhwF63DimzSWeYCE",
+     "ext": "wav",
+     "audio": true,
+     "local": "samples/FES (FX)/FES_laser_3.wav"
+    },
+    {
+     "name": "FES_laser_4.wav",
+     "type": "file",
+     "id": "1eeRyZF7jcXLEgjylF2BcTrNwmJwhUKfI",
+     "ext": "wav",
+     "audio": true,
+     "local": "samples/FES (FX)/FES_laser_4.wav"
+    },
+    {
+     "name": "FES_laser_5.wav",
+     "type": "file",
+     "id": "1n7PSpT32I69YqoG8MDc5M_NIt0SrziVx",
+     "ext": "wav",
+     "audio": true,
+     "local": "samples/FES (FX)/FES_laser_5.wav"
+    },
+    {
+     "name": "FES_laser_6.wav",
+     "type": "file",
+     "id": "1Wder7NshWsur6ts6qJbHcQY1GQq1CI63",
+     "ext": "wav",
+     "audio": true,
+     "local": "samples/FES (FX)/FES_laser_6.wav"
+    },
+    {
+     "name": "FES_laser_7.wav",
+     "type": "file",
+     "id": "1H4iQog3m7Er8kPwPHGOkMr0KUv-YUeyd",
+     "ext": "wav",
+     "audio": true,
+     "local": "samples/FES (FX)/FES_laser_7.wav"
+    },
+    {
+     "name": "FES_laser_8.wav",
+     "type": "file",
+     "id": "1-N5a2wx_FMfC44YdsRd-dYHi4LTDcckY",
+     "ext": "wav",
+     "audio": true,
+     "local": "samples/FES (FX)/FES_laser_8.wav"
+    },
+    {
+     "name": "FES_laser_9.wav",
+     "type": "file",
+     "id": "1-yzPIJt0WmZNi9XtVUl4d7LCP-_TatQS",
+     "ext": "wav",
+     "audio": true,
+     "local": "samples/FES (FX)/FES_laser_9.wav"
+    },
+    {
+     "name": "FES_Siren.wav",
+     "type": "file",
+     "id": "12QW5u7GvLyOTCi8VQ44L_wP7wWAQQJPL",
+     "ext": "wav",
+     "audio": true,
+     "local": "samples/FES (FX)/FES_Siren.wav"
+    }
+   ]
+  },
+  {
+   "name": "FES Volume 1 (FX)",
+   "type": "folder",
+   "id": "1d69OmIhA_exsufzuP1Fq4SMcBCco0LgD",
+   "children": [
+    {
+     "name": "FES Vol. 1 (FX) - Clean Lazer.wav",
+     "type": "file",
+     "id": "1O3Qve2fLn6I13_a9vVShW2cc-l8KacWj",
+     "ext": "wav",
+     "audio": true,
+     "local": "samples/FES Volume 1 (FX)/FES Vol. 1 (FX) - Clean Lazer.wav"
+    },
+    {
+     "name": "FES Vol. 1 (FX) - Clean Sweep.wav",
+     "type": "file",
+     "id": "1ygS4rEztVX4hRN-qpBfNaMi6PtQduAOM",
+     "ext": "wav",
+     "audio": true,
+     "local": "samples/FES Volume 1 (FX)/FES Vol. 1 (FX) - Clean Sweep.wav"
+    },
+    {
+     "name": "FES Vol. 1 (FX) - Dubstep Wobble.wav",
+     "type": "file",
+     "id": "16BrZZ8heyNEQ0spAARL60za2zTTkMLEQ",
+     "ext": "wav",
+     "audio": true,
+     "local": "samples/FES Volume 1 (FX)/FES Vol. 1 (FX) - Dubstep Wobble.wav"
+    },
+    {
+     "name": "FES Vol. 1 (FX) - Earthquake Synth.wav",
+     "type": "file",
+     "id": "1DuwdLtEPh86WNNqq75G6-IxsdVtThX_g",
+     "ext": "wav",
+     "audio": true,
+     "local": "samples/FES Volume 1 (FX)/FES Vol. 1 (FX) - Earthquake Synth.wav"
+    },
+    {
+     "name": "FES Vol. 1 (FX) - Eerie Cry.wav",
+     "type": "file",
+     "id": "16nCFP4SWu1RqaywAmcpaZGWvD3TEorO2",
+     "ext": "wav",
+     "audio": true,
+     "local": "samples/FES Volume 1 (FX)/FES Vol. 1 (FX) - Eerie Cry.wav"
+    },
+    {
+     "name": "FES Vol. 1 (FX) - Electric Jungle.wav",
+     "type": "file",
+     "id": "1yDVl9q1zwBkR3NzD1erDBJc8dwfR_WIz",
+     "ext": "wav",
+     "audio": true,
+     "local": "samples/FES Volume 1 (FX)/FES Vol. 1 (FX) - Electric Jungle.wav"
+    },
+    {
+     "name": "FES Vol. 1 (FX) - Huge Brass.wav",
+     "type": "file",
+     "id": "1C3XitnaMbcCIBy6piVS0IXKsvzh8RYI5",
+     "ext": "wav",
+     "audio": true,
+     "local": "samples/FES Volume 1 (FX)/FES Vol. 1 (FX) - Huge Brass.wav"
+    },
+    {
+     "name": "FES Vol. 1 (FX) - Robot Error.wav",
+     "type": "file",
+     "id": "1yM4t_BLhBX319podkWA1EmBLqRYssqTT",
+     "ext": "wav",
+     "audio": true,
+     "local": "samples/FES Volume 1 (FX)/FES Vol. 1 (FX) - Robot Error.wav"
+    },
+    {
+     "name": "FES Vol. 1 (FX) - Robot Shift.wav",
+     "type": "file",
+     "id": "1lPeLakhqgMQT2mm6OMiPc4qi46Ezto8o",
+     "ext": "wav",
+     "audio": true,
+     "local": "samples/FES Volume 1 (FX)/FES Vol. 1 (FX) - Robot Shift.wav"
+    },
+    {
+     "name": "FES Vol. 1 (FX) - Robot Stretch.wav",
+     "type": "file",
+     "id": "17Noq-VpgTCNqoJY5zDYX92438ws2Ukwx",
+     "ext": "wav",
+     "audio": true,
+     "local": "samples/FES Volume 1 (FX)/FES Vol. 1 (FX) - Robot Stretch.wav"
+    },
+    {
+     "name": "FES Vol. 1 (FX) - Siren.wav",
+     "type": "file",
+     "id": "1dQy_iIZKPUMU1QGeYm1pDmjK9x-FSDyd",
+     "ext": "wav",
+     "audio": true,
+     "local": "samples/FES Volume 1 (FX)/FES Vol. 1 (FX) - Siren.wav"
+    },
+    {
+     "name": "FES Vol. 1 (FX) - Sweet Psycho.wav",
+     "type": "file",
+     "id": "1_rBoN3fwtQKYfCrC64VOPEqNFDDGD9DZ",
+     "ext": "wav",
+     "audio": true,
+     "local": "samples/FES Volume 1 (FX)/FES Vol. 1 (FX) - Sweet Psycho.wav"
+    },
+    {
+     "name": "FES Vol. 1 (FX) - Techno Teaser.wav",
+     "type": "file",
+     "id": "15diCTef-QsZ1-H7MWFI5FRGDM_rj-3iv",
+     "ext": "wav",
+     "audio": true,
+     "local": "samples/FES Volume 1 (FX)/FES Vol. 1 (FX) - Techno Teaser.wav"
+    },
+    {
+     "name": "FES Vol. 1 (FX) - Tremolo Note.wav",
+     "type": "file",
+     "id": "1j7dhLgSNa5rW4IdIHVq0GG4ZiyxqcE1x",
+     "ext": "wav",
+     "audio": true,
+     "local": "samples/FES Volume 1 (FX)/FES Vol. 1 (FX) - Tremolo Note.wav"
+    },
+    {
+     "name": "FES Vol. 1 (FX) - Vampire Organ.wav",
+     "type": "file",
+     "id": "1Pwn1sUSl9utqmzNPAwjgWkA1bTUPf7IJ",
+     "ext": "wav",
+     "audio": true,
+     "local": "samples/FES Volume 1 (FX)/FES Vol. 1 (FX) - Vampire Organ.wav"
+    },
+    {
+     "name": "FES Vol. 1 (FX) - Wide Impact.wav",
+     "type": "file",
+     "id": "1EPnVzxoq-Mn6gYbUGcLGVCzvxN1AV2f2",
+     "ext": "wav",
+     "audio": true,
+     "local": "samples/FES Volume 1 (FX)/FES Vol. 1 (FX) - Wide Impact.wav"
+    },
+    {
+     "name": "FES Vol. 1 (FX) - Zombie Alarm.wav",
+     "type": "file",
+     "id": "1bwrWTVs9QHrB1KGbWlAlIWzKuCRIrPnk",
+     "ext": "wav",
+     "audio": true,
+     "local": "samples/FES Volume 1 (FX)/FES Vol. 1 (FX) - Zombie Alarm.wav"
+    }
+   ]
+  }
+ ]
+}
