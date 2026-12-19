@@ -50,7 +50,7 @@ function loadDB() {
   return d;
 }
 let db = loadDB();
-function saveDB() { try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) { alert("Storage is full - remove some posts or attachments."); } }
+function saveDB() { try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) { toast("Storage is full - remove some posts or attachments."); } }
 const userById = id => db.users.find(u => u.id === id) || null;
 const userByName = n => db.users.find(u => u.username.toLowerCase() === String(n || "").toLowerCase()) || null;
 
@@ -72,7 +72,9 @@ function setSession(id) { if (id) localStorage.setItem(SESSION_KEY, id); else lo
 function login(name, pass) {
   const u = userByName(name);
   if (!u || u.password !== pass) return "Wrong username or password.";
-  setSession(u.id); return "";
+  setSession(u.id);
+  try { localStorage.setItem("fes-last-user", u.username); } catch (e) { }
+  return "";
 }
 function logout() { if (!currentUser()) { openLogin(); return; } setSession(null); location.reload(); }
 function quotaLeft(u) { if (!u) return guestLeft(); if (u.role === "admin") return Infinity; return Math.max(0, PREMIUM_LIMIT - (u.premiumUses || 0)); }
@@ -208,7 +210,7 @@ function bindComposer(id, onSend, withAttach) {
   if (withAttach) {
     const onPick = async input => {
       try { att = input.files[0] ? await readFile(input.files[0], input.accept === "image/*" ? 900 * 1024 : 1500 * 1024) : null; showAtt(); }
-      catch (e) { alert(e.message); input.value = ""; }
+      catch (e) { toast(e.message); input.value = ""; }
     };
     $(`#${id}-img`).onchange = e => onPick(e.target);
     $(`#${id}-aud`).onchange = e => onPick(e.target);
@@ -261,7 +263,7 @@ function renderCommunity(tab) {
   }
   if (communityTab === "chat") {
     let att = null;
-    $("#chatFile").onchange = async e => { try { att = e.target.files[0] ? await readFile(e.target.files[0], 1500 * 1024) : null; } catch (err) { alert(err.message); } };
+    $("#chatFile").onchange = async e => { try { att = e.target.files[0] ? await readFile(e.target.files[0], 1500 * 1024) : null; } catch (err) { toast(err.message); } };
     const send = () => {
       const text = $("#chatText").value.trim(); if (!text && !att) return;
       db.chat.push({ id: uid("c"), userId: u.id, text, media: att, at: Date.now() });
@@ -348,7 +350,7 @@ function renderMessages() {
   $$("#pmConvo [data-open]").forEach(el => el.onclick = () => openPM(el.dataset.open));
   if (other) {
     let att = null;
-    $("#pmFile").onchange = async e => { try { att = e.target.files[0] ? await readFile(e.target.files[0], 1500 * 1024) : null; } catch (err) { alert(err.message); } };
+    $("#pmFile").onchange = async e => { try { att = e.target.files[0] ? await readFile(e.target.files[0], 1500 * 1024) : null; } catch (err) { toast(err.message); } };
     const send = () => {
       const text = $("#pmText").value.trim(); if (!text && !att) return;
       db.pms.push({ id: uid("m"), from: me.id, to: other.id, text, media: att, at: Date.now(), read: false });
@@ -395,7 +397,7 @@ function renderProfile(id) {
   if (!mine) { const b = $("#pageProfile [data-pm2]"); if (b) b.onclick = () => openPM(u.id); }
   if (mine) {
     $("#avatarFile").onchange = async e => {
-      try { const f = await readFile(e.target.files[0], 900 * 1024); if (f) { u.avatar = f.data; saveDB(); renderProfile(u.id); enterApp(); } } catch (err) { alert(err.message); }
+      try { const f = await readFile(e.target.files[0], 900 * 1024); if (f) { u.avatar = f.data; saveDB(); renderProfile(u.id); enterApp(); } } catch (err) { toast(err.message); }
     };
     $("#saveBioBtn").onclick = () => {
       const v = promptModal("Your bio", "About you…", u.bio || "").then(t => { if (t !== null) { u.bio = t; saveDB(); renderProfile(u.id); } });
@@ -440,16 +442,17 @@ function renderAdminTab(tab) {
         <h3>Create account</h3>
         <div class="inline-form">
           <input id="nuName" placeholder="username">
+          <input id="nuEmail" placeholder="email">
           <input id="nuPass" placeholder="password">
           <select id="nuRole"><option value="user">user</option><option value="admin">admin</option></select>
           <input id="nuBadge" placeholder="badge (e.g. VIP)">
-          <input id="nuRank" placeholder="rank (Bronze/Silver/Gold)">
+          <input id="nuRank" placeholder="rank">
           <button class="btn primary" id="nuAdd">Create user</button>
         </div>
       </div>
       <div class="table-wrap" style="margin-top:12px"><table class="tbl"><thead><tr><th>User</th><th>Role</th><th>Badge</th><th>Rank</th><th>Premium uses</th><th>Actions</th></tr></thead><tbody>
       ${db.users.map(u => `<tr>
-        <td><img src="${avatarOf(u)}">${esc(u.username)}</td>
+        <td><img src="${avatarOf(u)}">${esc(u.username)}${u.email ? `<div style="font-size:10.5px;color:var(--dim2);margin-left:30px">${esc(u.email)}</div>` : ""}</td>
         <td>${esc(u.role)}</td><td>${esc(u.badge || "")}</td><td>${esc(u.rank || "")}</td>
         <td>${u.premiumUses || 0} / ${u.role === "admin" ? "∞" : PREMIUM_LIMIT}</td>
         <td>
@@ -460,9 +463,9 @@ function renderAdminTab(tab) {
       </tbody></table></div>`;
     $("#nuAdd").onclick = () => {
       const name = $("#nuName").value.trim(), pass = $("#nuPass").value.trim();
-      if (!name || !pass) return alert("Username and password are required.");
-      if (userByName(name)) return alert("That username already exists.");
-      db.users.push({ id: uid("u-"), username: name, password: pass, role: $("#nuRole").value, avatar: "", badge: $("#nuBadge").value.trim().toUpperCase(), rank: $("#nuRank").value.trim() || "Rookie", bio: "", createdAt: Date.now(), premiumUses: 0 });
+      if (!name || !pass) return toast("Username and password are required.");
+      if (userByName(name)) return toast("That username already exists.");
+      db.users.push({ id: uid("u-"), username: name, email: $("#nuEmail").value.trim(), password: pass, role: $("#nuRole").value, avatar: "", badge: $("#nuBadge").value.trim().toUpperCase(), rank: $("#nuRank").value.trim(), bio: "", createdAt: Date.now(), premiumUses: 0 });
       saveDB(); renderAdmin(); renderAdminTab("users");
     };
     $$("#adminBody [data-adel]").forEach(b => b.onclick = () => { if (confirmModal("Delete this user and all their posts?")) { const id = b.dataset.adel; db.users = db.users.filter(u => u.id !== id); db.posts = db.posts.filter(p => p.userId !== id); db.pms = db.pms.filter(m => m.from !== id && m.to !== id); saveDB(); renderAdmin(); renderAdminTab("users"); } });
@@ -513,14 +516,76 @@ function editUser(u) {
     });
 }
 
-/* ---------- modal helpers ---------- */
+/* ---------- in-app dialogs (never the browser's own prompt) ---------- */
 function openModal(html, after) {
-  $("#modalRoot").innerHTML = `<div class="modal-bg"><div class="modal">${html}</div></div>`;
+  $("#modalRoot").innerHTML = `<div class="modal-bg" id="modalBg"><div class="modal">${html}</div></div>`;
+  $("#modalBg").addEventListener("pointerdown", e => { if (e.target.id === "modalBg") closeModal(); });
   if (after) after();
 }
 function closeModal() { $("#modalRoot").innerHTML = ""; }
-function confirmModal(msg) { return window.confirm(msg); }
-function promptModal(title, placeholder, value) { return Promise.resolve(window.prompt(title, value)); }
+function confirmModal(msg, okText) {
+  return new Promise(res => {
+    openModal(`<h3>Are you sure?</h3><p class="sub" style="white-space:pre-line">${esc(msg)}</p>
+      <div class="row"><button class="btn" id="cmNo">Cancel</button><button class="btn primary" id="cmYes">${esc(okText || "OK")}</button></div>`,
+      () => { $("#cmNo").onclick = () => { closeModal(); res(false); }; $("#cmYes").onclick = () => { closeModal(); res(true); }; });
+  });
+}
+function promptModal(title, placeholder, value) {
+  return new Promise(res => {
+    openModal(`<h3>${esc(title)}</h3><input id="pmInput" placeholder="${esc(placeholder || "")}" value="${esc(value || "")}" style="width:100%">
+      <div class="row"><button class="btn" id="pmNo">Cancel</button><button class="btn primary" id="pmYes">OK</button></div>`,
+      () => {
+        const inp = $("#pmInput"); inp.focus(); inp.select();
+        const done = ok => { const v = ok ? inp.value : null; closeModal(); res(v); };
+        $("#pmNo").onclick = () => done(false); $("#pmYes").onclick = () => done(true);
+        inp.addEventListener("keydown", e => { if (e.key === "Enter") done(true); });
+      });
+  });
+}
+function toast(msg) {
+  const t = document.createElement("div"); t.className = "toast"; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 3400);
+}
+
+/* ---------- sign-up with email verification code ---------- */
+const MAIL_WEBHOOK = "https://script.google.com/macros/s/AKfycbwqgpU6bSjIjZjUeNwTOukW_gdfj44pLySyFAvwObaAD498d_Z55LvvZp7UtccS9ZzDIA/exec";
+let pendingSignup = null;
+function openSignup() {
+  openModal(`<h3>Create account</h3>
+    <label>Username<input id="suName" autocomplete="off"></label>
+    <label>Email address<input id="suEmail" type="email" autocomplete="off"></label>
+    <label>Password<input id="suPass" type="password"></label>
+    <div id="suStep1" class="row"><button class="btn" id="suCancel">Cancel</button><button class="btn primary" id="suSend">Send verification code</button></div>
+    <div id="suStep2" style="display:none">
+      <label>Verification code (6 digits)<input id="suCode" maxlength="6" inputmode="numeric" autocomplete="one-time-code"></label>
+      <p class="sub" id="suCodeNote"></p>
+      <div class="row"><button class="btn primary" id="suCreate">Verify &amp; create account</button></div>
+    </div>`);
+  $("#suCancel").onclick = closeModal;
+  $("#suSend").onclick = () => {
+    const name = $("#suName").value.trim(), email = $("#suEmail").value.trim(), pass = $("#suPass").value;
+    if (!name || !email || !pass) return toast("Fill username, email and password first.");
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast("Enter a valid email address.");
+    if (userByName(name)) return toast("That username already exists.");
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    pendingSignup = { name, email, pass, code, at: Date.now() };
+    /* ask the deployed Apps Script to email the code (works once the mail endpoint is deployed) */
+    try { fetch(MAIL_WEBHOOK + "?action=signup_code&email=" + encodeURIComponent(email) + "&code=" + code, { mode: "no-cors" }); } catch (e) { }
+    $("#suStep1").style.display = "none";
+    $("#suStep2").style.display = "";
+    $("#suCodeNote").innerHTML = "A 6-digit code was sent to <b>" + esc(email) + "</b> (check spam too).<br><span style='color:var(--dim2)'>If email delivery is not set up yet, use this code: <b>" + code + "</b></span>";
+    $("#suCode").focus();
+  };
+  $("#suCreate").onclick = () => {
+    if (!pendingSignup) return toast("Request a code first.");
+    if ($("#suCode").value.trim() !== pendingSignup.code) return toast("Wrong code - check your email and try again.");
+    const u = { id: uid("u-"), username: pendingSignup.name, email: pendingSignup.email, password: pendingSignup.pass, role: "user", avatar: "", badge: "", rank: "", bio: "", createdAt: Date.now(), premiumUses: 0 };
+    db.users.push(u); saveDB();
+    pendingSignup = null; closeModal();
+    setSession(u.id); enterApp();
+    toast("Welcome, " + u.username + "! Your account is ready.");
+  };
+}
 
 /* ---------- boot ---------- */
 function boot() {
@@ -534,6 +599,8 @@ function boot() {
     if (active && active.dataset.page === "studio") renderStudioBar();
   });
   $("#loginCancel").onclick = closeLogin;
+  $("#loginSignup").onclick = () => { closeLogin(); openSignup(); };
+  { const lu = $("#loginUser"); if (lu && !lu.value) { try { lu.value = localStorage.getItem("fes-last-user") || ""; } catch (e) { } } }
   $("#btnLogout").onclick = logout;
   $$("#mainNav button").forEach(b => b.onclick = () => showView(b.dataset.view));
   $("#lightboxClose").onclick = () => $("#lightbox").classList.add("hidden");
