@@ -111,12 +111,25 @@ function showView(name) {
   if (name === "admin") renderAdmin();
 }
 
+/* ---------- visit counter (per browser in this client-side build) ---------- */
+function bumpVisits() {
+  try {
+    if (!sessionStorage.getItem("fes-visit-counted")) {
+      const n = (parseInt(localStorage.getItem("fes-visits") || "0", 10) || 0) + 1;
+      localStorage.setItem("fes-visits", String(n));
+      sessionStorage.setItem("fes-visit-counted", "1");
+    }
+    return parseInt(localStorage.getItem("fes-visits") || "1", 10) || 1;
+  } catch (e) { return 1; }
+}
+
 /* ---------- home ---------- */
 function renderHome() {
   const u = currentUser();
   const fx = db.effects || [];
   const left = quotaLeft(u);
   $("#pageHome").innerHTML = `
+    <div class="visitchip">👁 Total visits: <b>${bumpVisits()}</b></div>
     <div class="hero">
       <img src="assets/logo.png" alt="">
       <div>
