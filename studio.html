@@ -697,6 +697,26 @@ input[type=range].xpvol::-webkit-slider-thumb{background:linear-gradient(180deg,
 .morebadge{background:#e01e1e;color:#fff;border-radius:9px;padding:0 6px;font-size:10px;font-weight:bold;box-shadow:0 0 9px rgba(255,50,40,.9);animation:ledpulse 1s ease-in-out infinite;vertical-align:1px}
 #ctxMenu{animation:ctxIn .16s ease}
 @keyframes ctxIn{from{opacity:0;transform:scale(.95) translateY(-4px)}to{opacity:1;transform:none}}
+@media(max-width:760px){
+  .main{display:flex;flex-direction:column;gap:8px;padding:6px;overflow-y:auto;overflow-x:hidden;min-height:0}
+  #centerPanel{order:-1;flex:0 0 auto;height:46vh;min-height:300px}
+  #leftPanel{flex:0 0 auto;height:38vh;min-height:220px}
+  #rightPanel{flex:0 0 auto;height:48vh;min-height:260px}
+  .panel{width:auto!important}
+  .toolbar{flex-wrap:wrap;row-gap:5px;padding:5px 6px}
+  .toolbar .xpbtn{font-size:10.5px;padding:4px 7px}
+  .toolbar .lcd{min-width:78px;font-size:12px}
+  .toolbar .xpprog{min-width:70px}
+  .menubar{flex-wrap:wrap;gap:2px}
+  .menubar .menu .mbtn{font-size:11px;padding:3px 6px}
+  .brand small{display:none}
+  .brandttl{font-size:13px}
+  .statusbar{font-size:10px}
+  .markedbox .mtitle{font-size:9px}
+  .fxlist .fx{padding:8px}
+  .fx .fxicon{width:42px;height:42px;flex-basis:42px}
+  .fx .fxdesc{display:none}
+}
 </style>
 </head>
 <body>
