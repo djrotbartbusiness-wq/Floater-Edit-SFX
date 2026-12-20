@@ -1,0 +1,12 @@
+{
+  "name": "Floater Edit SFX",
+  "short_name": "Floater SFX",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#070b14",
+  "theme_color": "#0a0f1c",
+  "icons": [
+    { "src": "assets/logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

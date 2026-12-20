@@ -662,6 +662,19 @@ function boot() {
   $("#lightbox").onclick = e => { if (e.target.id === "lightbox") $("#lightbox").classList.add("hidden"); };
   refreshChip();
   showView("studio"); /* the workspace opens instantly - the landing page is one click away */
+  { /* portrait prompt: try to lock landscape, or let the user continue */
+    const rot = $("#rotateOverlay");
+    if (rot) {
+      $("#rotSkip").onclick = () => rot.classList.add("dismissed");
+      $("#rotLock").onclick = async () => {
+        try {
+          if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+          if (screen.orientation && screen.orientation.lock) await screen.orientation.lock("landscape");
+        } catch (e) { toast("This browser can't lock the orientation - rotate your device manually."); }
+        rot.classList.add("dismissed");
+      };
+    }
+  }
   // keep the open pages fresh when another tab (or the studio) writes to the shared DB
   window.addEventListener("storage", e => {
     if (e.key !== DB_KEY) return;

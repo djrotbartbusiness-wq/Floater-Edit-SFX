@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#0a0f1c">
 <title>Floater Edit SFX</title>
 <link rel="icon" href="assets/logo.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
@@ -59,6 +60,19 @@
     </main>
   </div>
   <div id="lightbox" class="lightbox hidden"><img id="lightboxImg" alt=""><button class="lb-close" id="lightboxClose">✕</button></div>
+  <!-- PORTRAIT PROMPT: the app is designed for landscape / desktop -->
+  <div id="rotateOverlay" class="rotate-overlay">
+    <div class="rotate-card">
+      <div class="rotate-phone">📱<span class="rotate-arrow">↻</span></div>
+      <h2>Turn your device</h2>
+      <p>Floater Edit SFX is made for <b>landscape</b> mode (like on desktop) so the playlist, library and effects fit without overlapping.</p>
+      <div class="rotate-actions">
+        <button class="btn primary" id="rotLock">Use landscape</button>
+        <button class="btn" id="rotSkip">Continue in portrait</button>
+      </div>
+      <p class="rotate-note">Rotating your phone or tablet is the easiest fix.</p>
+    </div>
+  </div>
   <div id="modalRoot"></div>
   <script src="js/app.js"></script>
 </body>
