@@ -13,6 +13,18 @@ const fmtAgo = t => { const s = Math.max(1, Math.floor((Date.now() - t) / 1000))
 const DB_KEY = "fes-db", SESSION_KEY = "fes-session";
 const FREE_EFFECTS = ["reverb", "reverse", "pitch", "normalize", "fade", "chorus", "flanger", "radio", "delayslap"];
 const PREMIUM_LIMIT = 10;
+/* plans from the pricing section: choosing one sets the account badge/rank */
+const PLANS = [
+  { id: "starter", name: "Starter", tag: "Monthly Plan", price: "₱99", per: "/ month", badge: "MEMBER", rank: "Member", save: "",
+    desc: ["Full access to the 12-channel playlist, live recording (mic & system loopback) and tempo-synced FX (Stutter, DJ Scratch, Intense Intro, Chorus, Flanger, Radio & Telephone Slapbacks).", "WAV, MP3 & OGG exports + packed .flsfx project saving.", "Access to the web studio, community feed, chat & private messages.", "Great for trying it out or short-term projects."] },
+  { id: "pro", name: "Pro", tag: "Yearly Plan", price: "₱799", per: "/ year", badge: "PRO MEMBER", rank: "Pro", save: "Save 33% - only ~₱67/month!",
+    desc: ["Everything in Monthly, plus 4 months free.", "Priority access to new sound-effects updates and web studio features.", "Member badge on your community profile."] },
+  { id: "lifetime", name: "Lifetime License", tag: "One-Time Payment", price: "₱1,499", per: "one-time", badge: "LIFETIME", rank: "Lifetime", save: "Limited-Time Launch Discount: ₱2,499 - Save 40%!",
+    desc: ["Pay once, own Floater Edit SFX forever.", "Lifetime free updates for both the Windows app and browser studio.", "Full access to all community features, chat, private messages and future FX modules.", "No monthly renewals. No hidden fees."] },
+  { id: "bundle", name: "All-Access Studio Bundle", tag: "Best Value", price: "₱1,799", per: "one-time", badge: "VIP", rank: "VIP", save: "₱3,299 - Save 45%!", best: true,
+    desc: ["Floater Edit SFX Lifetime License (Windows + Web Studio + Lifetime Updates).", "Bonus exclusive SFX starter pack & ready-to-use .flsfx project templates.", "VIP Supporter role on the community feed & priority feature requests."] },
+];
+const planOf = u => (u && u.plan ? PLANS.find(p => p.id === u.plan) : null) || null;
 const EFFECT_CATALOG = [
   { kind: "reverb", name: "Reverb", desc: "Vast hall ambience that wraps your sound." },
   { kind: "reverse", name: "Reverse", desc: "Flips the waveform backwards - the classic rewinding sound." },
@@ -147,8 +159,40 @@ function renderHome() {
     <div class="section-h">✨ Effects <span class="line"></span></div>
     <div class="grid cards">
       ${fx.map(e => `<div class="card"><h3>${esc(e.name)} ${e.free ? '<span class="tag free">FREE</span>' : '<span class="tag prem">PREMIUM</span>'}</h3><div class="sub">${esc(e.desc || "")}</div></div>`).join("")}
-    </div>`;
+    </div>
+    <div class="section-h">💎 Pricing <span class="line"></span></div>
+    <div class="grid pricing">
+      ${PLANS.map(p => `<div class="card plan${p.best ? " best" : ""}">
+        ${p.best ? '<div class="plan-best">🔥 BEST VALUE</div>' : ""}
+        <div class="plan-tag">${esc(p.tag)}</div>
+        <h3>${esc(p.name)}</h3>
+        <div class="plan-price">${esc(p.price)} <small>${esc(p.per)}</small></div>
+        ${p.save ? `<div class="plan-save">${esc(p.save)}</div>` : ""}
+        <ul class="plan-list">${p.desc.map(d => `<li>${esc(d)}</li>`).join("")}</ul>
+        <button class="btn ${p.best ? "primary" : ""} plan-btn" data-plan="${p.id}">${u && u.plan === p.id ? "Current plan ✓" : "Get " + esc(p.name)}</button>
+      </div>`).join("")}
+    </div>
+    <p class="sub" style="text-align:center;margin:14px 0 0">Floater Edit SFX - by <b>RTBRT STUDIOS</b> · Standalone Windows audio editor, sound-effects studio and browser-based companion platform.</p>`;
   $$("#pageHome [data-goto]").forEach(b => b.onclick = () => showView(b.dataset.goto));
+  $$("#pageHome [data-plan]").forEach(b => b.onclick = () => choosePlan(b.dataset.plan));
+}
+function choosePlan(planId) {
+  const plan = PLANS.find(p => p.id === planId);
+  const u = currentUser();
+  if (!u) { openLogin(); return; }
+  if (u.plan === planId) { toast("You are already on the " + plan.name + " plan."); return; }
+  openModal(`<h3>${esc(plan.name)} <span style="color:var(--gold)">${esc(plan.price)} ${esc(plan.per)}</span></h3>
+    <p class="sub" style="margin:0 0 8px">${esc(plan.desc[0])}</p>
+    <p class="sub">Activating gives you the <b>${esc(plan.badge)}</b> badge and <b>${esc(plan.rank)}</b> rank. This demo activates instantly - no payment is processed.</p>
+    <div class="row"><button class="btn" id="planNo">Cancel</button><button class="btn primary" id="planYes">Activate ${esc(plan.name)}</button></div>`, () => {
+    $("#planNo").onclick = closeModal;
+    $("#planYes").onclick = () => {
+      u.plan = planId;
+      if (u.role !== "admin") { u.badge = plan.badge; u.rank = plan.rank; }
+      saveDB(); closeModal(); refreshChip(); renderHome();
+      toast("Welcome to " + plan.name + "! Badge: " + plan.badge);
+    };
+  });
 }
 
 /* ---------- studio ---------- */
@@ -383,7 +427,7 @@ function renderProfile(id) {
       <div class="profile-head">
         <img id="profAvatar" src="${avatarOf(u)}" alt="">
         <div>
-          <h2>${esc(u.username)} <span class="badge${u.role === "admin" ? " admin" : ""}">${esc(u.badge || u.role.toUpperCase())}</span></h2>
+          <h2>${esc(u.username)} <span class="badge${u.role === "admin" ? " admin" : ""}">${esc(u.badge || u.role.toUpperCase())}</span> ${planOf(u) ? `<span class="tag prem">${esc(planOf(u).name)}</span>` : '<span class="tag">Free</span>'}</h2>
           <div class="meta">Rank: <b>${esc(u.rank || "Rookie")}</b> · Role: ${esc(u.role)} · Joined ${new Date(u.createdAt || Date.now()).toLocaleDateString()}</div>
           <div class="meta">${esc(u.bio || "")}</div>
           ${mine ? `<div class="avatar-edit"><label class="btn small filebtn">🖼 Change photo<input type="file" id="avatarFile" accept="image/*"></label><button class="btn small" id="saveBioBtn">Edit bio</button></div>` : ""}
@@ -447,6 +491,7 @@ function renderAdminTab(tab) {
           <select id="nuRole"><option value="user">user</option><option value="admin">admin</option></select>
           <input id="nuBadge" placeholder="badge (e.g. VIP)">
           <input id="nuRank" placeholder="rank">
+          <select id="nuPlan"><option value="">No plan</option>${PLANS.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("")}</select>
           <button class="btn primary" id="nuAdd">Create user</button>
         </div>
       </div>
@@ -465,7 +510,9 @@ function renderAdminTab(tab) {
       const name = $("#nuName").value.trim(), pass = $("#nuPass").value.trim();
       if (!name || !pass) return toast("Username and password are required.");
       if (userByName(name)) return toast("That username already exists.");
-      db.users.push({ id: uid("u-"), username: name, email: $("#nuEmail").value.trim(), password: pass, role: $("#nuRole").value, avatar: "", badge: $("#nuBadge").value.trim().toUpperCase(), rank: $("#nuRank").value.trim(), bio: "", createdAt: Date.now(), premiumUses: 0 });
+      const planId = $("#nuPlan").value;
+      const plan = PLANS.find(p => p.id === planId) || null;
+      db.users.push({ id: uid("u-"), username: name, email: $("#nuEmail").value.trim(), password: pass, role: $("#nuRole").value, avatar: "", badge: $("#nuBadge").value.trim().toUpperCase() || (plan ? plan.badge : ""), rank: $("#nuRank").value.trim() || (plan ? plan.rank : ""), plan: planId, bio: "", createdAt: Date.now(), premiumUses: 0 });
       saveDB(); renderAdmin(); renderAdminTab("users");
     };
     $$("#adminBody [data-adel]").forEach(b => b.onclick = () => { if (confirmModal("Delete this user and all their posts?")) { const id = b.dataset.adel; db.users = db.users.filter(u => u.id !== id); db.posts = db.posts.filter(p => p.userId !== id); db.pms = db.pms.filter(m => m.from !== id && m.to !== id); saveDB(); renderAdmin(); renderAdminTab("users"); } });
@@ -503,6 +550,7 @@ function editUser(u) {
     <label>Rank<input id="euRank" value="${esc(u.rank || "")}"></label>
     <label>Role<select id="euRole"><option value="user" ${u.role === "user" ? "selected" : ""}>user</option><option value="admin" ${u.role === "admin" ? "selected" : ""}>admin</option></select></label>
     <label>New password (leave empty to keep)<input id="euPass" type="password"></label>
+    <label>Plan<select id="euPlan"><option value="">No plan</option>${PLANS.map(p => `<option value="${p.id}" ${u.plan === p.id ? "selected" : ""}>${esc(p.name)} - ${esc(p.badge)}</option>`).join("")}</select></label>
     <div class="row"><button class="btn" id="euCancel">Cancel</button><button class="btn primary" id="euSave">Save</button></div>`,
     () => {
       $("#euCancel").onclick = closeModal;
@@ -510,6 +558,7 @@ function editUser(u) {
         u.badge = $("#euBadge").value.trim().toUpperCase();
         u.rank = $("#euRank").value.trim();
         u.role = $("#euRole").value;
+        u.plan = $("#euPlan").value;
         const p = $("#euPass").value.trim(); if (p) u.password = p;
         saveDB(); closeModal(); renderAdmin(); renderAdminTab("users");
       };
