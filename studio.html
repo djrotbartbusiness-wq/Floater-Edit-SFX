@@ -5816,6 +5816,19 @@ function siteLogExport(name,fmt){
   wrap("openStutter",()=>"stutter",false);
   wrap("applyFx",()=>fxState&&fxState.kind,true);
   wrap("applyStutter",()=>"stutter",true);
+  /* project file permissions: guests none · week/monthly save only · yearly/lifetime/bundle save+open */
+  const siteCanSave=()=>{ const u=siteUser(); return !!u&&(u.role==="admin"||["week","monthly","yearly","lifetime","bundle"].includes(u.plan||"")); };
+  const siteCanOpen=()=>{ const u=siteUser(); return !!u&&(u.role==="admin"||["yearly","lifetime","bundle"].includes(u.plan||"")); };
+  { const orig=window.saveProject;
+    window.saveProject=function(){
+      if(!siteCanSave()){ try{ toast("Saving is locked ⚠",siteUser()?"Your plan does not include project saving - upgrade on the website.":"Sign in on the website to save project files.","warn"); }catch(e){} return; }
+      return orig.apply(this,arguments);
+    }; }
+  { const orig=window.openProjectFile;
+    window.openProjectFile=function(){
+      if(!siteCanOpen()){ try{ toast("Opening is locked ⚠",siteUser()?"Only the Yearly and Lifetime plans can open project files.":"Sign in on the website to open project files.","warn"); }catch(e){} return; }
+      return orig.apply(this,arguments);
+    }; }
   /* stock library is locked once the premium quota is spent (uploads stay usable) */
   document.addEventListener("click",e=>{
     const li=e.target.closest&&e.target.closest(".libitem"); if(!li)return;

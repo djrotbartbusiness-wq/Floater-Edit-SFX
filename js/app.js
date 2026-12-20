@@ -13,18 +13,27 @@ const fmtAgo = t => { const s = Math.max(1, Math.floor((Date.now() - t) / 1000))
 const DB_KEY = "fes-db", SESSION_KEY = "fes-session";
 const FREE_EFFECTS = ["reverb", "reverse", "pitch", "normalize", "fade", "chorus", "flanger", "radio", "delayslap"];
 const PREMIUM_LIMIT = 10;
-/* plans from the pricing section: choosing one sets the account badge/rank */
+/* plans from the pricing section: choosing one sets the account badge/rank.
+   Project file rules: guests can't save or open; the weekly/monthly plans can save only;
+   the yearly plan and lifetime/bundle can save AND open project files. */
 const PLANS = [
-  { id: "starter", name: "Starter", tag: "Monthly Plan", price: "₱99", per: "/ month", badge: "MEMBER", rank: "Member", save: "",
-    desc: ["Full access to the 12-channel playlist, live recording (mic & system loopback) and tempo-synced FX (Stutter, DJ Scratch, Intense Intro, Chorus, Flanger, Radio & Telephone Slapbacks).", "WAV, MP3 & OGG exports + packed .flsfx project saving.", "Access to the web studio, community feed, chat & private messages.", "Great for trying it out or short-term projects."] },
-  { id: "pro", name: "Pro", tag: "Yearly Plan", price: "₱799", per: "/ year", badge: "PRO MEMBER", rank: "Pro", save: "Save 33% - only ~₱67/month!",
-    desc: ["Everything in Monthly, plus 4 months free.", "Priority access to new sound-effects updates and web studio features.", "Member badge on your community profile."] },
-  { id: "lifetime", name: "Lifetime License", tag: "One-Time Payment", price: "₱1,499", per: "one-time", badge: "LIFETIME", rank: "Lifetime", save: "Limited-Time Launch Discount: ₱2,499 - Save 40%!",
+  { id: "week", name: "1-Week Pass", tag: "Try It Out", price: "₱49", per: "/ week", badge: "WEEK PASS", rank: "Week Pass", save: "",
+    desc: ["Full access for 7 days to the 12-channel playlist, live recording (mic & system loopback) and tempo-synced FX (Stutter, DJ Scratch, Intense Intro, Chorus, Flanger, Radio & Telephone Slapbacks).", "Export to WAV, MP3 or OGG + save packed .flsfx project files.", "Access to the web studio, community feed, chat & private messages.", "Perfect for a single gig, weekend remix, or testing the studio."] },
+  { id: "monthly", name: "Monthly Plan", tag: "Monthly", price: "₱129", per: "/ month", badge: "MEMBER", rank: "Member", save: "Save 34% vs. weekly!",
+    desc: ["Everything in the 1-Week Pass for a full 30 days.", "Unlimited projects and cloud community access.", "Only ~₱32 per week."] },
+  { id: "yearly", name: "Yearly Plan", tag: "Yearly", price: "₱499", per: "/ year", badge: "PRO MEMBER", rank: "Pro", save: "Save 68% vs. monthly - only ~₱42/month!",
+    desc: ["Full year of uninterrupted access to both the Windows app and web studio.", "Priority access to new sound-effects updates and features.", "Member badge on your community profile.", "Save and open .flsfx project files."] },
+  { id: "lifetime", name: "Lifetime License", tag: "One-Time Payment", price: "₱699", per: "one-time", badge: "LIFETIME", rank: "Lifetime", save: "Launch Discount: ₱1,200 - Save 42%!",
     desc: ["Pay once, own Floater Edit SFX forever.", "Lifetime free updates for both the Windows app and browser studio.", "Full access to all community features, chat, private messages and future FX modules.", "No monthly renewals. No hidden fees."] },
-  { id: "bundle", name: "All-Access Studio Bundle", tag: "Best Value", price: "₱1,799", per: "one-time", badge: "VIP", rank: "VIP", save: "₱3,299 - Save 45%!", best: true,
+  { id: "bundle", name: "All-Access Studio Bundle", tag: "Best Value", price: "₱899", per: "one-time", badge: "VIP", rank: "VIP", save: "₱1,800 - Save 50%!", best: true,
     desc: ["Floater Edit SFX Lifetime License (Windows + Web Studio + Lifetime Updates).", "Bonus exclusive SFX starter pack & ready-to-use .flsfx project templates.", "VIP Supporter role on the community feed & priority feature requests."] },
 ];
 const planOf = u => (u && u.plan ? PLANS.find(p => p.id === u.plan) : null) || null;
+/* .flsfx project file permissions */
+const SAVE_PLANS = ["week", "monthly", "yearly", "lifetime", "bundle"];
+const OPEN_PLANS = ["yearly", "lifetime", "bundle"];
+function canSaveProject(u) { if (!u) return false; return u.role === "admin" || SAVE_PLANS.includes(u.plan || ""); }
+function canOpenProject(u) { if (!u) return false; return u.role === "admin" || OPEN_PLANS.includes(u.plan || ""); }
 const EFFECT_CATALOG = [
   { kind: "reverb", name: "Reverb", desc: "Vast hall ambience that wraps your sound." },
   { kind: "reverse", name: "Reverse", desc: "Flips the waveform backwards - the classic rewinding sound." },
@@ -204,6 +213,8 @@ function renderStudioBar() {
     <span>${u ? "Signed in as <b>" + esc(u.username) + "</b>" : "Browsing as <b>Guest</b> <button class=\"btn small\" id=\"studioSignIn\">Sign in</button>"}</span>
     <span>·</span>
     <span class="quota" id="studioQuota">${u && u.role === "admin" ? "Admin - unlimited effects" : "Premium effect uses left: " + left + " / " + PREMIUM_LIMIT}</span>
+    <span>·</span>
+    <span>Project save: <b>${canSaveProject(u) ? "✓" : "✗"}</b> · Open: <b>${canOpenProject(u) ? "✓" : "✗"}</b></span>
     <span>·</span>
     <span>Free effects: Reverb, Reverse, Pitch Shift, Normalize, Fade, Chorus, Flanger, Radio Slapback, Delay Slapback</span>`;
   const si = $("#studioSignIn"); if (si) si.onclick = openLogin;
